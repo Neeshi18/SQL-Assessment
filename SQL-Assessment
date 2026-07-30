@@ -1,0 +1,206 @@
+# 1. What is the functional difference between SELECT * and specifying column names, and when is each preferred?
+# SELECT * retrieves all columns from a table, whereas specifying column names retrieves only the required columns.
+# 2. Which keyword renames a column in the output, and does this alias change the actual table structure?
+# The AS keyword is used to create a column alias.
+# 3. Why does wrapping a numeric value in quotes (e.g., '5000') in a WHERE clause create a data type conflict?
+# Numeric columns should be compared with numeric values.
+# 4. Contrast the results of ORDER BY Profit DESC versus ASC when the goal is to identify the top 10 most profitable orders
+# ORDER BY Profit DESC - Sorts the profit from highest to lowest.Used to find the top 10 most profitable orders.
+# ORDER BY Profit ASC - Sorts the profit from lowest to highest.Shows the least profitable or lowest-profit orders first.
+# 5. What is the T-SQL equivalent of the LIMIT clause in MS SQL Server, and why does syntax vary across SQL engines?
+# In MS SQL Server (T-SQL), LIMIT is replaced by TOP.
+# Why does the syntax vary? SQL is a standard language, but different database systems 
+# (SQL Server, MySQL, PostgreSQL, Oracle) have their own extensions and syntax.
+# 6. Explain the logical execution order of a query containing SELECT, WHERE, ORDER BY, and LIMIT clauses.
+# The database executes it in this logical order: FROM - Reads data from the table.
+# WHERE - Filters the rows that satisfy the condition. SELECT - Chooses the required columns.
+# ORDER BY - Sorts the remaining rows.LIMIT (or TOP in SQL Server) - Returns only the specified number of rows.
+CREATE DATABASE SuperstoreDB;
+USE SuperstoreDB;
+CREATE TABLE Orders (
+    Row_ID INT PRIMARY KEY,
+    Order_ID VARCHAR(20),
+    Order_Date DATE,
+    Ship_Date DATE,
+    Ship_Mode VARCHAR(30),
+    Customer_ID VARCHAR(20),
+    Customer_Name VARCHAR(100),
+    Segment VARCHAR(30),
+    Country VARCHAR(50),
+    City VARCHAR(50),
+    State VARCHAR(50),
+    Postal_Code INT,
+    Region VARCHAR(20),
+    Product_ID VARCHAR(30),
+    Category VARCHAR(30),
+    Sub_Category VARCHAR(30),
+    Product_Name VARCHAR(255),
+    Sales DECIMAL(10,2),
+    Quantity INT,
+    Discount DECIMAL(5,2),
+    Profit DECIMAL(10,4)
+);
+INSERT INTO Orders
+(Row_ID, Order_ID, Order_Date, Ship_Date, Ship_Mode, Customer_ID, Customer_Name, Segment, Country, City, State, Postal_Code, Region, Product_ID, Category, Sub_Category, Product_Name, Sales, Quantity, Discount, Profit)
+VALUES
+(1, 'CA-2016-152156', '2016-11-08', '2016-11-11', 'Second Class', 'CG-12520', 'Claire Gute', 'Consumer', 'United States', 'Henderson', 'Kentucky', 42420, 'South', 'FUR-BO-10001798', 'Furniture', 'Bookcases', 'Bush Somerset Collection Bookcase', 261.96, 2, 0.00, 41.91);
+
+INSERT INTO Orders
+(Row_ID, Order_ID, Order_Date, Ship_Date, Ship_Mode, Customer_ID, Customer_Name, Segment, Country, City, State, Postal_Code, Region, Product_ID, Category, Sub_Category, Product_Name, Sales, Quantity, Discount, Profit)
+VALUES
+(2, 'CA-2016-152156', '2016-11-08', '2016-11-11', 'Second Class', 'CG-12520', 'Claire Gute', 'Consumer', 'United States', 'Henderson', 'Kentucky', 42420, 'South', 'FUR-CH-10000454', 'Furniture', 'Chairs', 'Hon Deluxe Fabric Upholstered Chair', 731.94, 3, 0.00, 219.58);
+
+INSERT INTO Orders
+(Row_ID, Order_ID, Order_Date, Ship_Date, Ship_Mode, Customer_ID, Customer_Name, Segment, Country, City, State, Postal_Code, Region, Product_ID, Category, Sub_Category, Product_Name, Sales, Quantity, Discount, Profit)
+VALUES
+(3, 'CA-2016-138688', '2016-06-12', '2016-06-16', 'Second Class', 'DV-13045', 'Darrin Van Huff', 'Corporate', 'United States', 'Los Angeles', 'California', 90036, 'West', 'OFF-LA-10000240', 'Office Supplies', 'Labels', 'Self-Adhesive Address Labels', 14.62, 2, 0.00, 6.87);
+
+INSERT INTO Orders
+(Row_ID, Order_ID, Order_Date, Ship_Date, Ship_Mode, Customer_ID, Customer_Name, Segment, Country, City, State, Postal_Code, Region, Product_ID, Category, Sub_Category, Product_Name, Sales, Quantity, Discount, Profit)
+VALUES
+(4, 'US-2015-108966', '2015-10-11', '2015-10-18', 'Standard Class', 'SO-20335', 'Sean O''Donnell', 'Consumer', 'United States', 'Fort Lauderdale', 'Florida', 33311, 'South', 'FUR-TA-10000577', 'Furniture', 'Tables', 'Bretford Training Table', 957.58, 5, 0.45, -383.03);
+
+INSERT INTO Orders
+(Row_ID, Order_ID, Order_Date, Ship_Date, Ship_Mode, Customer_ID, Customer_Name, Segment, Country, City, State, Postal_Code, Region, Product_ID, Category, Sub_Category, Product_Name, Sales, Quantity, Discount, Profit)
+VALUES
+(5, 'US-2015-108966', '2015-10-11', '2015-10-18', 'Standard Class', 'SO-20335', 'Sean O''Donnell', 'Consumer', 'United States', 'Fort Lauderdale', 'Florida', 33311, 'South', 'OFF-ST-10000760', 'Office Supplies', 'Storage', 'Eldon Fold N Roll Cart System', 22.37, 2, 0.20, 2.52);
+
+INSERT INTO Orders
+(Row_ID, Order_ID, Order_Date, Ship_Date, Ship_Mode, Customer_ID, Customer_Name, Segment, Country, City, State, Postal_Code, Region, Product_ID, Category, Sub_Category, Product_Name, Sales, Quantity, Discount, Profit)
+VALUES
+(6, 'CA-2014-115812', '2014-06-09', '2014-06-14', 'Standard Class', 'BH-11710', 'Brosina Hoffman', 'Consumer', 'United States', 'Los Angeles', 'California', 90032, 'West', 'OFF-AR-10002833', 'Office Supplies', 'Art', 'Newell 322', 7.28, 4, 0.00, 1.97);
+
+INSERT INTO Orders
+(Row_ID, Order_ID, Order_Date, Ship_Date, Ship_Mode, Customer_ID, Customer_Name, Segment, Country, City, State, Postal_Code, Region, Product_ID, Category, Sub_Category, Product_Name, Sales, Quantity, Discount, Profit)
+VALUES
+(7, 'CA-2014-115812', '2014-06-09', '2014-06-14', 'Standard Class', 'BH-11710', 'Brosina Hoffman', 'Consumer', 'United States', 'Los Angeles', 'California', 90032, 'West', 'OFF-BI-10003910', 'Office Supplies', 'Binders', 'DXL Angle View Binders', 18.50, 3, 0.00, 5.78);
+
+INSERT INTO Orders
+(Row_ID, Order_ID, Order_Date, Ship_Date, Ship_Mode, Customer_ID, Customer_Name, Segment, Country, City, State, Postal_Code, Region, Product_ID, Category, Sub_Category, Product_Name, Sales, Quantity, Discount, Profit)
+VALUES
+(8, 'CA-2014-115812', '2014-06-09', '2014-06-14', 'Standard Class', 'BH-11710', 'Brosina Hoffman', 'Consumer', 'United States', 'Los Angeles', 'California', 90032, 'West', 'TEC-PH-10002275', 'Technology', 'Phones', 'Mitel 5320 IP Phone', 907.15, 5, 0.20, 90.72);
+
+INSERT INTO Orders
+(Row_ID, Order_ID, Order_Date, Ship_Date, Ship_Mode, Customer_ID, Customer_Name, Segment, Country, City, State, Postal_Code, Region, Product_ID, Category, Sub_Category, Product_Name, Sales, Quantity, Discount, Profit)
+VALUES
+(9, 'CA-2014-115812', '2014-06-09', '2014-06-14', 'Standard Class', 'BH-11710', 'Brosina Hoffman', 'Consumer', 'United States', 'Los Angeles', 'California', 90032, 'West', 'OFF-AP-10002892', 'Office Supplies', 'Appliances', 'Belkin Surge Protector', 114.90, 5, 0.00, 34.47);
+
+INSERT INTO Orders
+(Row_ID, Order_ID, Order_Date, Ship_Date, Ship_Mode, Customer_ID, Customer_Name, Segment, Country, City, State, Postal_Code, Region, Product_ID, Category, Sub_Category, Product_Name, Sales, Quantity, Discount, Profit)
+VALUES
+(10, 'CA-2014-115812', '2014-06-09', '2014-06-14', 'Standard Class', 'BH-11710', 'Brosina Hoffman', 'Consumer', 'United States', 'Los Angeles', 'California', 90032, 'West', 'OFF-PA-10002005', 'Office Supplies', 'Paper', 'Xerox Copy Paper', 19.44, 3, 0.00, 9.33);
+SELECT *
+FROM Orders
+LIMIT 20;
+SELECT
+    Order_ID,
+    Order_Date,
+    Sales AS Total_Sales,
+    Profit
+FROM Orders;
+SELECT *
+FROM Orders
+WHERE Sales > 5000;
+SELECT
+    Order_ID,
+    Order_Date,
+    Sales,
+    Profit
+FROM Orders
+ORDER BY Profit DESC
+LIMIT 10;
+# Retail Profitability & Market Segment Analysis
+SELECT *
+FROM Orders
+WHERE Sales > 1000
+AND Profit < 0;
+SELECT *
+FROM Orders
+WHERE Discount >= 0.30;
+SELECT *
+FROM Orders
+WHERE Category='Technology'
+AND Region='West';
+SELECT *
+FROM Orders
+WHERE Category='Furniture'
+AND Discount>0.20;
+SELECT *
+FROM Orders
+WHERE Segment='Consumer'
+AND Profit>500;
+SELECT
+Region,
+SUM(Sales) AS Total_Sales,
+SUM(Profit) AS Total_Profit,
+AVG(Discount) AS Average_Discount
+FROM Orders
+GROUP BY Region
+ORDER BY Total_Profit DESC;
+SELECT
+Region,
+COUNT(*) AS Total_Orders
+FROM Orders
+GROUP BY Region;
+SELECT
+Region,
+SUM(Sales) AS Total_Sales
+FROM Orders
+GROUP BY Region
+ORDER BY Total_Sales DESC;
+SELECT *
+FROM Orders
+WHERE Profit<0;
+SELECT
+Category,
+COUNT(*) AS Total_Loss_Orders,
+SUM(Profit) AS Total_Loss
+FROM Orders
+WHERE Profit<0
+GROUP BY Category;
+SELECT
+Region,
+COUNT(*) AS Loss_Orders,
+SUM(Profit) AS Total_Loss
+FROM Orders
+WHERE Profit<0
+GROUP BY Region;
+SELECT
+Order_ID,
+Customer_Name,
+Category,
+Sales,
+Discount,
+Profit
+FROM Orders
+ORDER BY Profit ASC
+LIMIT 10;
+SELECT
+Category,
+SUM(Sales) AS Total_Sales,
+SUM(Profit) AS Total_Profit,
+AVG(Discount) AS Average_Discount
+FROM Orders
+GROUP BY Category
+ORDER BY Total_Profit DESC;
+SELECT
+Discount,
+SUM(Profit) AS Total_Profit,
+COUNT(*) AS Total_Orders
+FROM Orders
+GROUP BY Discount
+ORDER BY Discount;
+SELECT
+Product_Name,
+SUM(Profit) AS Total_Profit
+FROM Orders
+GROUP BY Product_Name
+ORDER BY Total_Profit DESC
+LIMIT 5;
+SELECT
+Product_Name,
+SUM(Profit) AS Total_Profit
+FROM Orders
+GROUP BY Product_Name
+ORDER BY Total_Profit ASC
+LIMIT 5;
